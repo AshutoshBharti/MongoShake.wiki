@@ -1,8 +1,8 @@
 This article is a detailed document about MongoShake, including introduction, application scenarios, function introduction, architecture design, and user use cases.<br>
-# 1.Introduction
+# 1. Introduction
 Mongo-Shake is a universal data replication platform based on MongoDB's oplog. It reads the Oplog operation logs of a MongoDB cluster and replicates MongoDB data, and subsequently implements specific requirements through operation logs. Logs can provide a lot of scene-based applications. For this reason, we have considered MongoShake as a universal platform-based service when designing. Through the operation logs, we provide log data subscriptions to consume PUB/SUB functions and can be flexibly connected to adapt to different scenarios (such as log subscription, data center synchronization, cache asynchronous elimination, etc.) through SDK, Kafka, MetaQ, etc. Cluster data synchronization is a core application scenario. Synchronization is achieved through playback after grabbing oplogs.<br>
 
-# 2.Application Scenario
+# 2. Application Scenario
 We just list some application scenarios:
 1.  Asynchronous replication of MongoDB data between clusters eliminates the need for double write costs.
 2.  Mirror backup of MongoDB cluster data. (Not support in this open source version)
@@ -12,14 +12,14 @@ We just list some application scenarios:
 Through the results of the log analysis, it is known which caches can be eliminated and which caches can be preloaded to prompt the cache to be updated.
 6.  Monitor base on log.
 
-# 3.Features
+# 3. Features
 MongoShake fetches oplog from source mongo database, and replays in the target mongo database or sends to other ends in different tunnels. There are the following types of existing tunnels:
 *  Direct. Write into target MongoDB directly.
 *  RPC. Connected via net/rpc in go.
 *  TCP. Connected via tcp.
-*  File. Connected via file.
+*  File. Connected via a file.
 *  Kafka. Connected via Kafka channel.
-*  Mock. Used in testing, discarding all data instead of writing to tunnel.
+*  Mock. Used in testing, discarding all data instead of writing to the tunnel.
 
 Users can also define their own tunnel type which is pluggable. The following two figures show the general data flow.<br>
 
@@ -27,22 +27,22 @@ Users can also define their own tunnel type which is pluggable. The following tw
 ![dataflow2](https://github.com/aliyun/mongo-shake/blob/master/resources/dataflow_2.png)
 
 The source can be either single mongod, replica set or sharding while target can be mongod or mongos. If the source is replica set, we suggest fetching data from secondary/hidden to ease the primary pressure. If the source is sharding, every shard should connect to Mongo-Shake. There can be several mongos in the target side to keep high availability, and different data will be hashed and written to different mongos.<br>
-## 3.1 Parallel Replication
+## 3.1. Parallel Replication
 There are three options for parallel replication that we call “shad_key”: “id”, “collection” and “auto”. “id” means the concurrency granularity is document while “collection” means the granularity is collection(table). “auto” option is decided by if there has unique index of any collection, it will change to “collection” with unique index exist otherwise “id”.<br>
-## 3.2 High Availability
-Mongo-Shake periodically persistent its context into register center which by default is the source database. Currently, the context is checkpoint that marks the position of successfully replay oplog. In this case, when the service is switched or restarted, the new service can continue to provide service by connecting to this API.<br>
+## 3.2. High Availability
+Mongo-Shake periodically persistent its context into register center which by default is the source database. Currently, the context is a checkpoint that marks the position of successfully replay oplog. In this case, when the service is switched or restarted, the new service can continue to provide service by connecting to this API.<br>
 Hypervisor mechanism is also supported so that it will restart immediately when dies.<br>
-## 3.3 Filter
+## 3.3. Filter
 MongoShake supports filtering database and collection namespace with whitelist and blacklist.<br>
-## 3.4 Compression
-MongoShake supports oplog compression before sending, the compression format can be gzip, zlib, or deflate.<br>
-## 3.5 Gid
+## 3.4. Compression
+MongoShake supports oplog compression before sending, the compression format can be gzipped, zlib, or deflate.<br>
+## 3.5. Gid
 A database's data may contain different sources: self-generated data and data copied from elsewhere. If there is no corresponding measure, it may cause the data to be copied in a ring. For example, if A's data is copied to B and then B is copied to A, it causes the service generation storm to be crashed. Or write back to A from B failed because of the unique key constraint. This leads to instability in the service.<br>
-In the MongoDB version on Alibaba Cloud, we provide a feature to prevent ring replication. The main principle is that by modifying the MongoDB kernel, adding gid in the oplog identifies the current database information, and in the copying process, the op_command command carries the gid information, then each piece of data has source information. If only the data generated by the current database is needed, only the oplog with gid equal to the database id can be fetched. Therefore, in the scenario of a ring copy, MongoShake fetches data with gid equal to id_A (gid of database A) from the A database, and grabs data with gid equal to id_B (gid of database B) from the B database to solve this problem.<br>
-Since the modification of MongoDB kernel is not yet open source, this feature is not supported in this open source version, but is supported in the MongoDB on the [Alibaba Cloud](https://www.aliyun.com/product/mongodb?spm=5176.8142029.388261.351.a7236d3evDQVW1). This is also why we mentioned at the beginning that "the mirror backup of MongoDB cluster data" is limited in the current open source version.<br>
-## 3.6 checkpoint
+In the MongoDB version of Alibaba Cloud, we provide a feature to prevent ring replication. The main principle is that by modifying the MongoDB kernel, adding gid in the oplog identifies the current database information, and in the copying process, the op_command command carries the gid information, then each piece of data has source information. If only the data generated by the current database is needed, only the oplog with gid equal to the database id can be fetched. Therefore, in the scenario of a ring copy, MongoShake fetches data with gid equal to id_A (gid of database A) from the A database and grabs data with gid equal to id_B (gid of database B) from the B database to solve this problem.<br>
+Since the modification of MongoDB kernel is not yet open source, this feature is not supported in this open source version but is supported in the MongoDB on the [Alibaba Cloud](https://www.aliyun.com/product/mongodb?spm=5176.8142029.388261.351.a7236d3evDQVW1). This is also why we mentioned at the beginning that "the mirror backup of MongoDB cluster data" is limited in the current open source version.<br>
+## 3.6. checkpoint
 MongoShake uses ACK mechanism to ensure oplog replay successfully, it will trigger retransmission when failed. This is mainly designed to ensure the reliability of the application layer, such as decompression failures, etc. <br>
-For better explanation, let me define several nouns first:<br>
+For a better explanation, let me define several nouns first:<br>
 
 *  __LSN__(Log Sequence Number). Indicates the newest oplog sequence number that already been transferred.
 *  __LSN_ACK__(Acked Log Sequence Number). Indicates the maximum LSN acknowledged has been received, that is, the successful LSN is written to the consumer.
@@ -52,16 +52,16 @@ All the value of LSN, LSN_ACK and LSN_CKPT are from the “ts” in the oplog th
 
 ![lsn](https://github.com/aliyun/mongo-shake/blob/master/resources/lsn.png)
 
-The above figure is an example show the relationship of LSN, LSN_ACK and LSN_CKPT. LSN=16 means MongoShake has already transmitted 16 oplogs, next time MongoShake will transmit LSN=17 if no retransmission trigger; LSN_ACK=13 means the both the previous 13 oplogs has received acknowledgment, the minimum index is 14 if need retransmit; LSN_CKPT=8 means checkpoint equal to 8 is persisted, the meaning of persistent is that if service restart or switch, it can fetch oplog start from LSN_CKPT instead of the beginning. Because of the idempotent of oplog DML, multiple transmissions of the same data will not cause problems. But for DDL, retransmissions may cause errors.<br>
+The above figure is an example showing the relationship of LSN, LSN_ACK, and LSN_CKPT. LSN=16 means MongoShake has already transmitted 16 oplogs, next time MongoShake will transmit LSN=17 if no retransmission trigger; LSN_ACK=13 means both the previous 13 oplogs has received acknowledgment, the minimum index is 14 if need retransmit; LSN_CKPT=8 means checkpoint equal to 8 is persisted, the meaning of persistent is that if service restart or switch, it can fetch oplog start from LSN_CKPT instead of the beginning. Because of the idempotent of oplog DML, multiple transmissions of the same data will not cause problems. But for DDL, retransmissions may cause errors.<br>
 
 ![ack](https://github.com/aliyun/mongo-shake/blob/master/resources/ack.png)
 
 The above figure shows the process of update the LSN_ACK asynchronously which is applied to channels other than direct.
 
-## 3.7 Troubleshooting & Speed Limit
+## 3.7. Troubleshooting & Speed Limit
 MongoShake offers Restful API through which user can troubleshooting inner queue workload, LSN update, data synchronization etc. Besides, the user can also control the speed according to their own needs, e.g., database pressure, network pressure.<br>
 
-## 3.8 Conflict Detection
+## 3.8. Conflict Detection
 MongoShake supports concurrency based on collection or document (id). Concurrency at the document level requires that database has no unique index constraint, and that table level concurrency has poor performance when the number of tables is small or some tables are very unevenly distributed. Therefore, in the case of collection-level concurrency, it is necessary to be able to distribute the concurrency evenly and also to solve the case of a unique key conflict within the collection. For this reason, if the tunnel type is direct, we provide a collision detection function before writing.<br>
 Currently, the index type only supports unique indexes. It does not support sparse indexes, TTL indexes, and other indexes.<br>
 The premise of the conflict detection function needs to meet two prerequisite constraints:<br>
@@ -71,8 +71,8 @@ The premise of the conflict detection function needs to meet two prerequisite co
 
 In addition, MongoShake's operation of the index during synchronization may cause exception:<br>
 
-1.  Index is being created. If the index is built in the background, the index is not visible to the write request during this period, but the index is visible internally, and memory usage may be too high. If the foreground is indexed, all user requests are blocked. If the blocking time is too long, retransmission will be triggered.
-2.  If destination database exist indexes while source not, the data maybe inconsistent but we don’t handle.
+1.  The index is being created. If the index is built in the background, the index is not visible to the write request during this period, but the index is visible internally, and memory usage may be too high. If the foreground is indexed, all user requests are blocked. If the blocking time is too long, retransmission will be triggered.
+2.  If destination database exists indexes while the source not, the data may be inconsistent but we don’t handle.
 3.  After the oplog is generated, the source database adds or deletes the unique index. Retransmission may cause problems with the addition or deletion of the index, but we do not handle this case.
 
 In order to support conflict detection, we modify the MongoDB kernel to insert “uk” field into oplog to indicate the unique index information involved. For example, below shows an oplog contain “uk”:<br>
@@ -95,18 +95,18 @@ In order to support conflict detection, we modify the MongoDB kernel to insert �
     }
 }
 ```
-There’re three unique keys in the “uk” field: “uid”, “mid^bid” and "other.sid_1". “mid^bid” is a unique compound index that contain “mid” and “bid”. The value of every key in the “uk” has different meaning: value is empty if the operation is insertion, but if the operation is delete or modification, value stores the before modification result.<br>
+There’re three unique keys in the “uk” field: “uid”, “mid^bid” and "other.sid_1". “mid^bid” is a unique compound index that contains “mid” and “bid”. The value of every key in the “uk” has different meaning: value is empty if the operation is insertion, but if the operation is deletion or modification, value stores the before modification result.<br>
 The specific processing flow is as follows. The continuous k oplogs are packaged into one batch, and the pipelines analyze the dependencies in each batch and divide them into segments. If there is a conflict, the batch is sliced into segments based on dependency and timing relationships; if there is no conflict, it is divided into one segment. Then write concurrently within the segment and write sequentially between segments. Concurrency in segments means that multiple concurrent threads perform write operations on segment data at the same time, but the same document id in the same segment must be guaranteed to be in order; the segments must be guaranteed to execute sequentially: only the previous segment is completely executed, and the next segment will start writing.<br>
-If an oplog with different document id operates on the same unique key at the same time in a batch, then these oplogs are considered to have a timing relationship, which is also called a dependency. We must split these oplog into at least 2 segments.<br>
+If an oplog with different document id operates on the same unique key at the same time in a batch, then these oplogs are considered to have a timing relationship, which is also called a dependency. We must split these oplogs into at least 2 segments.<br>
 There are two methods to handle dependencies in MongoShake:<br>
 
-### 3.8.1 Insert Barrier
+### 3.8.1. Insert Barrier
 Divide the batch by inserting a barrier and perform concurrency within each segment. Here comes the example:<br>
 ![barrier](https://github.com/aliyun/mongo-shake/blob/master/resources/barrier.png)
 “ID” represents the document id, “op” represents the operation, “i” is the insertion, “u” is the update, “d” is the deletion, “uk” represents all the unique keys under the document, “uk={a:3} => uk={a:1}” indicates that the value of unique key “a” is changed from 3 to 1.<br>
 In the beginning, there were 9 oplogs in the batch, which were split by analyzing the “uk” relationship. For example, articles 3 and 4 operate on the same unique key “a” with value 3 but their document id is 2 and 3 respectively. Therefore, a barrier needs to be inserted between articles 3 and 4 (no matter which is the same before or after modification). Similarly, articles 5 and 6, articles 6 and 7. The same id operation with the same “uk” is allowed within a segment, so articles 2 and 3 can be assigned to the same segment. After splitting, the segment is concurrently writing according to the document id, and the same id remains in order. For example, in the first segment, article 1 and article 2 and 3 can be concurrently writing, but article 2 and article 3 need to be executed sequentially.<br>
 
-### 3.8.2 Split According to a Dependency Graph
+### 3.8.2. Split According to a Dependency Graph
 Every oplog has a timestamp sequence number(seq_id), so we can build graph base on dependent rules. In this graph, every oplog is a node. Here come two rules of build graph.<br>
 
 1.  If node M and node N operate the same unique key with the same value no matter before or after, and the seq_id of M is less than N, then we build a directed edge from M to N.
@@ -116,24 +116,24 @@ Because the edge is connected by time, so there mustn’t exist loop in this gra
 
 ![conflict_matrix](https://github.com/aliyun/mongo-shake/blob/master/resources/conflict_matrix1.png)
 
-At first, there are 10 oplogs in the above figure in which on node means one oplog. And then use build edage according to the above rules. As an example, we assume oplog 2 has conflict with oplog 3 and oplog 8, oplog 5 has conflict with oplog 6, oplog 6 has conflict with oplog 7 and 10.
+At first, there are 10 oplogs in the above figure in which on node means one oplog. And then use build edge according to the above rules. As an example, we assume oplog 2 has a conflict with oplog 3 and oplog 8, oplog 5 has a conflict with oplog 6, oplog 6 has a conflict with oplog 7 and 10.
 
 ![conflict_matrix2](https://github.com/aliyun/mongo-shake/blob/master/resources/conflict_matrix2.png)
 
-After builing graph, we use algorithm to slit them.
+After building the graph, we use the above algorithm to slit them.
 
 ![conflict_matrix3](https://github.com/aliyun/mongo-shake/blob/master/resources/conflict_matrix3.png)
 
-Since the modification of MongoDB kernel is not yet open source, this feature is also not supported in this open source version, but is supported in the MongoDB on the [Alibaba Cloud](https://www.aliyun.com/product/mongodb?spm=5176.8142029.388261.351.a7236d3evDQVW1). This is also why we mentioned at the beginning that "the mirror backup of MongoDB cluster data" is limited in the current open source version.<br>
+Since the modification of MongoDB kernel is not yet open source, this feature is also not supported in this open source version but is supported in the MongoDB on the [Alibaba Cloud](https://www.aliyun.com/product/mongodb?spm=5176.8142029.388261.351.a7236d3evDQVW1). This is also why we mentioned at the beginning that "the mirror backup of MongoDB cluster data" is limited in the current open source version.<br>
 
-# 4 Architecture & Data Flow
+# 4. Architecture & Data Flow
 ![architecture](https://github.com/aliyun/mongo-shake/blob/master/resources/architecture.png)
 The figure above shows the MongoShake internal architecture and data flow details. In general, the entire MongoShake can be roughly divided into three major parts: Syncer, Worker, and Replayer, where Replayer is only used when the tunnel type is direct.<br>
-Syncer is responsible for fetching data from the source database. If the source is a Mongod or a ReplicaSet, then there is only one Synder. If it is a Sharding mode, then there needs to be multiple syncers connecting to each shard. Inside Synder, Fetcher uses mgo.v2 library to fetch data from the source library and then put the packed batch into the PendingQueue queue. The deserializer thread fetches data from the PendingQueue for deserialization. Batcher reorganizes the data captured from the LogsQueue, gathering data to the same worker into batch again, and then hash and sent to the corresponding Worker queue.<br>
+Syncer is responsible for fetching data from the source database. If the source is a Mongod or a ReplicaSet, then there is only one Synder. If it is a Sharding mode, then there need to be multiple "syncers" connecting to each shard. Inside Synder, Fetcher uses mgo.v2 library to fetch data from the source library and then put the packed batch into the PendingQueue queue. The deserializer thread fetches data from the PendingQueue for deserialization. Batcher reorganizes the data captured from the LogsQueue, gathering data to the same worker into batch again, and then hash and sent to the corresponding Worker queue.<br>
 The main function of the worker is to grab data from the WorkerQueue and then send it. Because of the ACK mechanism, it maintains internally several queues, which are unsent queues and sent queues. The former stores unsent data, the latter stores the transmits but not acknowledged data. After sending, the data of the unsent queue will be transferred to the sent queue; when the peer's ack reply is received, the data in the sent queue whose sequence id is smaller than ack will be deleted, thus ensuring the reliability.<br>
 Workers can connect different channels to meet different needs of users. If the channel type is direct, then the Replayer will be directly written to the target MongoDB operation, and the Worker corresponds to the Replayer. First, Replayer distributes the received data to different ExecutorQueues according to conflict detection rules, and the executor then fetches from the queue for concurrent writes. In order to ensure the efficiency of writing, MongoShake will also merge oplogs of the same Operation and the same namespace before the write.<br>
 
-# 5 User use case
+# 5. User use case
 Gao De Map App is the leading map and navigation application in China. Alibaba Cloud MongoDB database service provides storage support for this application and stores billion-level data. The Gaode map now uses the domestic dual-center strategy to route the user to the nearest center through geographical information to improve service quality. There’re three data centers and no data calculation dependence. That means the service in data center 1 won’t use data from other data centers like data center 2 or 3.<br>
 ![gaode1](https://github.com/aliyun/mongo-shake/blob/master/resources/gaode1.png)
 These three cities span the whole of China geographically from north to south. This poses a challenge to how data centers do a good job of copying and disaster recovery. If there is a problem in the data center or network of a certain geographical area, the traffic can be smoothly switched to another place where users are almost unaware?<br>
@@ -142,9 +142,9 @@ At present, our strategy is to use the two-to-two interconnection of the data ce
 When a certain node cannot be accessed, the synchronization offset and timestamp of each data center can be obtained through the Restful management interface offered by MongoShake. By judging the collected and written values, whether the asynchronous replication is finished at a certain time can be determined. Coupled with the DNS switch, switching the traffic from old node to new node so that the new node can continue to provide services. Here comes the picture.<br>
 ![gaode3](https://github.com/aliyun/mongo-shake/blob/master/resources/gaode3.png)
 
-# 6 Performance
-Please visit the performance test document.<br>
+# 6. Performance
+Please visit the [performance test document](https://github.com/aliyun/mongo-shake/wiki/MongoShake-Performance-Document).<br>
 
-# 7 What’s More
+# 7. What’s More
 MongoShake will be maintained for a long period of time, and major and minor versions will continue to iterate. Please feel free to leave a message and join us for open source development.<br>
 In addition, Alibaba Cloud MongoDB team is hiring, welcomes to deliver resumes and letters: __zhuzhao.cx@alibaba-inc.com__<br>
