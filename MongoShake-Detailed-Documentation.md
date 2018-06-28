@@ -113,3 +113,38 @@ Every oplog has a timestamp sequence number(seq_id), so we can build graph base 
 2.  If node M and node N has the same document ID and the seq_id of M is less than N, then also build a directed edge from M to N.
 
 Because the edge is connected by time, so there mustn’t exist loop in this graph, that means it’s a directed acyclic graph. So we can use topology sort algorithm to solve this problem. The example is shown below.<br>
+
+![conflict_matrix](https://github.com/aliyun/mongo-shake/blob/master/resources/conflict_matrix1.png)
+
+At first, there are 10 oplogs in the above figure in which on node means one oplog. And then use build edage according to the above rules. As an example, we assume oplog 2 has conflict with oplog 3 and oplog 8, oplog 5 has conflict with oplog 6, oplog 6 has conflict with oplog 7 and 10.
+
+![conflict_matrix2](https://github.com/aliyun/mongo-shake/blob/master/resources/conflict_matrix2.png)
+
+After builing graph, we use algorithm to slit them.
+
+![conflict_matrix3](https://github.com/aliyun/mongo-shake/blob/master/resources/conflict_matrix3.png)
+
+Since the modification of MongoDB kernel is not yet open source, this feature is also not supported in this open source version, but is supported in the MongoDB on the [Alibaba Cloud](https://www.aliyun.com/product/mongodb?spm=5176.8142029.388261.351.a7236d3evDQVW1). This is also why we mentioned at the beginning that "the mirror backup of MongoDB cluster data" is limited in the current open source version.<br>
+
+# 4 Architecture & Data Flow
+![architecture](https://github.com/aliyun/mongo-shake/blob/master/resources/architecture.png)
+The figure above shows the MongoShake internal architecture and data flow details. In general, the entire MongoShake can be roughly divided into three major parts: Syncer, Worker, and Replayer, where Replayer is only used when the tunnel type is direct.<br>
+Syncer is responsible for fetching data from the source database. If the source is a Mongod or a ReplicaSet, then there is only one Synder. If it is a Sharding mode, then there needs to be multiple syncers connecting to each shard. Inside Synder, Fetcher uses mgo.v2 library to fetch data from the source library and then put the packed batch into the PendingQueue queue. The deserializer thread fetches data from the PendingQueue for deserialization. Batcher reorganizes the data captured from the LogsQueue, gathering data to the same worker into batch again, and then hash and sent to the corresponding Worker queue.<br>
+The main function of the worker is to grab data from the WorkerQueue and then send it. Because of the ACK mechanism, it maintains internally several queues, which are unsent queues and sent queues. The former stores unsent data, the latter stores the transmits but not acknowledged data. After sending, the data of the unsent queue will be transferred to the sent queue; when the peer's ack reply is received, the data in the sent queue whose sequence id is smaller than ack will be deleted, thus ensuring the reliability.<br>
+Workers can connect different channels to meet different needs of users. If the channel type is direct, then the Replayer will be directly written to the target MongoDB operation, and the Worker corresponds to the Replayer. First, Replayer distributes the received data to different ExecutorQueues according to conflict detection rules, and the executor then fetches from the queue for concurrent writes. In order to ensure the efficiency of writing, MongoShake will also merge oplogs of the same Operation and the same namespace before the write.<br>
+
+# 5 User use case
+Gao De Map App is the leading map and navigation application in China. Alibaba Cloud MongoDB database service provides storage support for this application and stores billion-level data. The Gaode map now uses the domestic dual-center strategy to route the user to the nearest center through geographical information to improve service quality. There’re three data centers and no data calculation dependence. That means the service in data center 1 won’t use data from other data centers like data center 2 or 3.<br>
+![gaode1](https://github.com/aliyun/mongo-shake/blob/master/resources/gaode1.png)
+These three cities span the whole of China geographically from north to south. This poses a challenge to how data centers do a good job of copying and disaster recovery. If there is a problem in the data center or network of a certain geographical area, the traffic can be smoothly switched to another place where users are almost unaware?<br>
+At present, our strategy is to use the two-to-two interconnection of the data centers, and the data of each data center will be synchronized to the other two. Then through the German routing layer, user requests are routed to different data centers, and both read and write are sent in the same data center. Then through MongoShake, two-way asynchronous replication of data in two data centers, so as to ensure that each data center has the full amount of data (to ensure eventual consistency). If there is a problem in any data center, one of the other two rooms can provide read and write services after switching. The figure below shows the synchronization between the City 1 and City 2 rooms.<br>
+![gaode2](https://github.com/aliyun/mongo-shake/blob/master/resources/gaode2.png)
+When a certain node cannot be accessed, the synchronization offset and timestamp of each data center can be obtained through the Restful management interface offered by MongoShake. By judging the collected and written values, whether the asynchronous replication is finished at a certain time can be determined. Coupled with the DNS switch, switching the traffic from old node to new node so that the new node can continue to provide services. Here comes the picture.<br>
+![gaode3](https://github.com/aliyun/mongo-shake/blob/master/resources/gaode3.png)
+
+# 6 Performance
+Please visit the performance test document.<br>
+
+# 7 What’s More
+MongoShake will be maintained for a long period of time, and major and minor versions will continue to iterate. Please feel free to leave a message and join us for open source development.<br>
+In addition, Alibaba Cloud MongoDB team is hiring, welcomes to deliver resumes and letters: __zhuzhao.cx@alibaba-inc.com__<br>
