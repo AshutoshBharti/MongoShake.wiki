@@ -240,5 +240,5 @@ In general, the QPS value will be slightly smaller than above value because the 
 ## Case 12
 So far, we didn’t give the latency value in the above experiments because these experiments are all fetching data at the beginning of oplogs generated at the source database. So that if we want to calculate the latency of a new generated data, we have to wait for all the previous data to be transmitted first. Under these circumstances, the calculated value is inaccurate.<br>
 So, we came up an idea to inserting data after all previous data finish transmitting and then calculate the difference between timestamp in the oplog of source database and target database as the latency. However, the time clock in the source database host and target database host maybe different, so we only calculate the latency that source database and target database located in the same host to eliminate this difference.<br>
-Latency: __1 to 3 seconds__.<br>
+Latency: less than 1 second.<br>
 
