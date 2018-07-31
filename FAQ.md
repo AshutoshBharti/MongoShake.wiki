@@ -1,3 +1,5 @@
+If you have a question that isn't listed below, please create an issue and we will do response and then add in this document if necessary.
+
 ### Q: Will MongoShake synchronize the admin collection?
 **A**: No. Both the "admin" and "local" will not be synchronized.
 
@@ -33,7 +35,7 @@ The result will be clear every second.
 *  `logs_repl`: how many oplog we replay in one second.
 *  `logs_success`: how many oplog we replay successfully in one second which is TPS.
 
-### Q: How to build active-active replication(双活) in current opensource version without `gid` support?
-**A**: User can use filter(`filter.namespace.white` and `filter.namespace.black`) to fullfil this function. Currently, the granularity of filter is collection.<br>
+### Q: How to build active-active replication(双活) in the current opensource version without `gid` support?
+**A**: User can use filter(`filter.namespace.white` and `filter.namespace.black`) to fulfill this function. Currently, the granularity of filter is collection.<br>
 For example, I have three databases in one mongodb replicaSet named `a`, `b` and `c`. Assume source replicaSet is `source-mongo` and target replicaSet is `target-mongo`, so we build two MongoShakes to fetch oplog from `source-mongo` and `target-mongo` respectively. And in the first MongoShake we only filter database name is equal to `a` or `b` while in the second MongoShake we only filter `c`. I draw a figure to make explanation clearly.
 ![active_active](https://github.com/aliyun/mongo-shake/blob/master/resources/active_active_example.png)
