@@ -7,7 +7,7 @@ If you have a question that isn't listed below, please create an issue and we wi
 **A**: MongoShake supplies restful api(default is 9100 in the configuration named `http_profile`) to monitor internal status in serveral aspect:
 
 *  `worker`: display internal worker status including `worker_id`, `jobs_in_queue`, `jobs_unack_buffer`, `last_unack`, `last_ack`, `count`.
-*  `sentinel`: 
+*  `sentinel`: display sentinel configuration: `OplogDump`(dump oplog journal, "0" means no journal, "1" means sampling, "2" means dump all), `DuplicatedDump`(write duplicate oplog into log if enable), `Pause`(the whole mongoshake synchronization will be paused if enable), `TPS`(control the speed of data synchronization).
 *  `repl`: display overall status: `logs_get`(how many oplog we get), `logs_repl`(how many oplog we replay), `logs_success`(how many oplog we replay successfully), `lsn`(last sent), `lsn_ack`(the minimum ack value in all worker queue except 0), `lsn_ckpt`(checkpoint), `now`, `replset`, `tag`, `who`.
 *  `conf`: display configuration.
 
