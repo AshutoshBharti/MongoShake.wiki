@@ -43,3 +43,6 @@ For example, I have three databases in one mongodb replicaSet named `a`, `b` and
 ### Q: How to verify that the replication result is correct?
 **A**: User can use `comparision.py` script to do verification which fetches and compares data from the source database and the target database. But pay attention, it only compares the outline information like database number, collection number, documents number, same "_id" exist on both sides. So, if there is an entry `{"_id":1, "a":1}` in the source database and another entry `{"_id":1, "a":2}` in the target database, this comparison code is unable to verify.<br>
 In the coming version, maybe `v1.6.0`, we will offer the exact match program that can solve the above question.
+
+### Q: How to solve the duplicate key error?
+**A**: Set `replayer.executor.insert_on_dup_update` and `replayer.executor.upsert` to true.
