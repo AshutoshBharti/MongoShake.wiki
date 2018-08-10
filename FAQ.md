@@ -1,5 +1,8 @@
 If you have a question that isn't listed below, please create an issue and we will do response and then add in this document if necessary.
 
+### Q: Does MongoShake support MongoDB version 2.4?
+**A**: No. MongoDB version under 3.0 is not supported.
+
 ### Q: Will MongoShake synchronize the admin collection?
 **A**: No. Both the "admin" and "local" will not be synchronized.
 
