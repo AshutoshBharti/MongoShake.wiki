@@ -11,7 +11,7 @@ If you have a question that isn't listed below, please create an issue and we wi
 *  `repl`: display overall status: `logs_get`(how many oplog we get), `logs_repl`(how many oplog we replay), `logs_success`(how many oplog we replay successfully), `lsn`(last sent), `lsn_ack`(the minimum ack value in all worker queue except 0), `lsn_ckpt`(checkpoint), `now`, `replset`, `tag`, `who`.
 *  `conf`: display configuration.
 
-User can use `mongoshake-stat` script to monitor MongoShake through the restful api in the following realtime way. <br>
+User can use `curl` command to visit this port. Besides, we offer `mongoshake-stat` script to monitor MongoShake through the restful api in the following realtime way. <br>
 ```
 vinllen@ ~/code/mongo-shake-github/mongo-shake/bin$ ./mongoshake-stat --port=9100
 |---------------------|---------------------|---------------------|---------------------|---------------------|---------------------|---------------------|---------------------|
