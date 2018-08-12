@@ -6,6 +6,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: Will MongoShake synchronize the admin collection?
 **A**: No. Both the "admin" and "local" will not be synchronized.
 
+### Q: Does MongoShake support full backup?
+**A**: No. MongoShake only fetches oplog and do sync which is an incremental replication.
+
 ### Q: How to monitor the MongoShake?
 **A**: MongoShake supplies restful api(default is 9100 in the configuration named `http_profile`) to monitor internal status in serveral aspect:
 
