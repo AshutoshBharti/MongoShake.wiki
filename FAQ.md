@@ -45,6 +45,7 @@ The result will be clear every second.
 **A**: User can use filter(`filter.namespace.white` and `filter.namespace.black`) to fulfill this function. Currently, the granularity of filter is collection.<br>
 For example, I have three databases in one mongodb replicaSet named `a`, `b` and `c`. Assume source replicaSet is `source-mongo` and target replicaSet is `target-mongo`, so we build two MongoShakes to fetch oplog from `source-mongo` and `target-mongo` respectively. And in the first MongoShake we only filter database name is equal to `a` or `b` while in the second MongoShake we only filter `c`. I draw a figure to make explanation clearly.<br>
 ![active_active](https://github.com/aliyun/mongo-shake/blob/master/resources/active_active_example.png)
+Users can use their own `proxy` program to distribute data so that writing of `a` and `b` will go to the source database while `c` goto the target. 
 
 ### Q: How to verify that the replication result is correct?
 **A**: User can use `comparision.py` script to do verification which fetches and compares data from the source database and the target database. But pay attention, it only compares the outline information like database number, collection number, documents number, same "_id" exist on both sides. So, if there is an entry `{"_id":1, "a":1}` in the source database and another entry `{"_id":1, "a":2}` in the target database, this comparison code is unable to verify.<br>
