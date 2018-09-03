@@ -55,11 +55,11 @@ In the coming version, maybe `v1.6.0`, we will offer the exact match program tha
 **A**: Set `replayer.executor.insert_on_dup_update` and `replayer.executor.upsert` to true.
 
 ### Q: How to connect to different tunnel except `direct`?
-**A**: In `1.4.0` version, we offer receiver program(locates in `bin/receiver` after running the build script) to connect to different tunnels like rpc, tcp, file, mock and kafka. Before using it, users should modify the receiver configuration(locates in `conf/receiver.conf`) based on different needs. Here comes the brief introduction about receiver configuration<br>
-* replayer's number must equal to the worker number in the `collector.conf` in order to keey concurrency.
+**A**: In `1.4.0` version, we offer receiver program(locates in `bin/receiver` after running the build script) to connect to different tunnels like rpc, tcp, file, mock and kafka. Before using it, users should modify the receiver configuration(locates in `conf/receiver.conf`) based on different needs. Users can start receiver just like collector: `./receiver -conf=../conf/receiver.conf -verbose`. Here comes the brief introduction about receiver configuration<br>
+* replayer's number must equal to the worker number in the `collector.conf` in order to keep concurrency.
 * rpc tunnel: the address is receiver socket address.
 * tcp tunnel: the address is receiver socket address.
-* file tunnel: the address is the filename of collector writting file.
+* file tunnel: the address is the filename of collector writing file.
 * mock tunnel: the address is useless. MongoShake will generate random data including "i", "d", "u" and "n" operations like reading from MongoDB.
 * kafka tunnel: the address format should be `topic@broker1,broker2,...`, the default topic is `mongoshake` and we only use one partition which is 0 by default. The default kafka reading strategy is reading the oldest offset which also means if the program crashes and then restarts later, the receiver will read from the beginning so that some data is read more than once which may not as expect. A better way to solve this problem is moving kafka offset forwarding once receive ack from the receiver, but we don't offer this code in current open source version.
 
@@ -95,4 +95,4 @@ func (er *ExampleReplayer) handler() {
 	}
 }
 ```
-`pendingQueue` is the receiver queue so that we fetch data from it and do the following steps. At first, we judge whether the length is equal to 0 which means probe request if so. After that, we parse the batched oplogs into an array named `oplogs`, the reason we do this is several oplogs gather together before sending. As an example, we just print the message `LOG.Info(oplogs[i])` for the test. Then, we execute the callback function if exist, the callback function is set in the different `reader` tunnel. The next step is calculating the newest ack, so that collector can know receiver receive and replay this data successfully, then the new oplog will be sent. At last, users can add their logical code just like reading `oplogs` array and do whatever they want.
+`pendingQueue` is the receiver queue so that we fetch data from it and do the following steps. At first, we judge whether the length is equal to 0 which means a probe request if so. After that, we parse the batched oplogs into an array named `oplogs`, the reason we do this is several oplogs gather together before sending. As an example, we just print the message `LOG.Info(oplogs[i])` for the test. Then, we execute the callback function if exist, the callback function is set in the different `reader` tunnel. The next step is calculating the newest ack, so that collector can know receiver receive and replay this data successfully, then the new oplog will be sent. At last, users can add their logical code just like reading `oplogs` array and do whatever they want.
