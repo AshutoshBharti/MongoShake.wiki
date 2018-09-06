@@ -10,7 +10,7 @@ If you have a question that isn't listed below, please create an issue and we wi
 **A**: No. MongoShake only fetches oplog and do sync which is an incremental replication. So if want replicates all data, users need to make a full backup when some early oplogs have already lost. After that, starting MongoShake to run incremental replication. Here comes the example steps:
 
 *  check whether early oplogs have already lost. If not, setting `context.start_position` to an early enough time like `1970-01-01T00:00:01Z` which is the earliest oplog fetching time expressed in UTC time, then starting MongoShake.
-*  If early oplogs have lost, do a full backup just like `mongodump` and `mongorestore` commands offered by the official. As an example, the time is from `1970.01.01:00:00:00` to `2018.09.04:12:13:14`. After that, starting MongoShake with `context.start_position` equal to or less than `2018.09.04:12:13:14`.
+*  If early oplogs have lost, do a full backup just like `mongodump` and `mongorestore` commands offered by the official. As an example, the time is from `1970-01-01T00:00:00Z` to `2018-09-04T12:13:14Z`. After that, starting MongoShake with `context.start_position` equal to or less than `2018-09-04T12:13:14Z`(it's acceptable to set start_position at any time because DDL is idempotent).
 
 ### Q: How to monitor the MongoShake?
 **A**: MongoShake supplies restful api(default is 9100 in the configuration named `http_profile`) to monitor internal status in serveral aspect:
