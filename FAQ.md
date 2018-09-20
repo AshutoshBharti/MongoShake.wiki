@@ -9,11 +9,23 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: Will MongoShake synchronize the admin collection?
 **A**: No. Both the "admin" and "local" will not be synchronized.
 
+### Q: Doest MongoShake support sync sharding?
+**A**: Yes. But `balance` must be closed at the source database before syncing to prevent data to transfer between different shards.
+
+### Q: I find the single oplog delay is near 5 to 6 seconds which is a bit big, how to solve this problem?
+**A**: We release the flush strategy in `v1.4.2` so that user can set the flush interval which is in `syncer.reader.buffer_time` configuration. The problem is that there is a bug in `mgo` drive that set timeout is useless, so we add another external timeout strategy. One thing should be mentioned that if you set `syncer.reader.buffer_time` bigger than `mgo`'s default timeout, you can't get what you want because the final timeout is `min{$syncer.reader.buffer_time, mgo's default timeout}`
+
+### Q: If I both have the checkpoint(stores in `mongoshake.ckpt_default` by default) and `context.start_position`, which one will be used?
+**A**: `context.start_position` only works when the checkpoint not exists.
+
 ### Q: Does MongoShake support full backup?
 **A**: No. MongoShake only fetches oplog and do sync which is an incremental replication. So if want replicates all data, users need to make a full backup when some early oplogs have already lost. After that, starting MongoShake to run incremental replication. Here come the example steps:
 
 *  check whether early oplogs have already lost. If not, setting `context.start_position` to an early enough time like `1970-01-01T00:00:01Z` which is the earliest oplog fetching time expressed in UTC time, then starting MongoShake.
 *  If early oplogs have lost, do a full backup just like `mongodump` and `mongorestore` commands offered by the official. As an example, assuming the full backup time is from `2018-09-04T12:13:14Z` to `2018-09-04T18:00:00Z`, users need to start MongoShake with `context.start_position` equal to or less than `2018-09-04T12:13:14Z`(it's acceptable to set start_position at any time because DDL is idempotent).
+
+### Q: How to solve the duplicate key error?
+**A**: Set `replayer.executor.insert_on_dup_update` and `replayer.executor.upsert` to true.
 
 ### Q: How to monitor the MongoShake?
 **A**: MongoShake supplies restful api(default is 9100 in the configuration named `http_profile`) to monitor internal status in serveral aspect:
@@ -56,9 +68,6 @@ Users can use their own `proxy` program to distribute data so that writing of `a
 ### Q: How to verify that the replication result is correct?
 **A**: User can use `comparision.py` script to do verification which fetches and compares data from the source database and the target database. But pay attention, it only compares the outline information like database number, collection number, documents number, same "_id" exist on both sides. So, if there is an entry `{"_id":1, "a":1}` in the source database and another entry `{"_id":1, "a":2}` in the target database, this comparison code is unable to verify.<br>
 In the coming version, maybe `v1.6.0`, we will offer the exact match program that can solve the above question.
-
-### Q: How to solve the duplicate key error?
-**A**: Set `replayer.executor.insert_on_dup_update` and `replayer.executor.upsert` to true.
 
 ### Q: How to connect to different tunnel except `direct`?
 **A**: In `1.4.0` version, we offer receiver program(locates in `bin/receiver` after running the build script) to connect to different tunnels like rpc, tcp, file, mock and kafka. Before using it, users should modify the receiver configuration(locates in `conf/receiver.conf`) based on different needs. Users can start receiver just like collector: `./receiver -conf=../conf/receiver.conf -verbose`. Here comes the brief introduction about receiver configuration<br>
@@ -103,11 +112,10 @@ func (er *ExampleReplayer) handler() {
 ```
 `pendingQueue` is the receiver queue so that we fetch data from it and do the following steps. At first, we judge whether the length is equal to 0 which means a probe request if so. After that, we parse the batched oplogs into an array named `oplogs`, the reason we do this is several oplogs gather together before sending. As an example, we just print the message `LOG.Info(oplogs[i])` for the test. Then, we execute the callback function if exist, the callback function is set in the different `reader` tunnel. The next step is calculating the newest ack, so that collector can know receiver receive and replay this data successfully, then the new oplog will be sent. At last, users can add their logical code just like reading `oplogs` array and do whatever they want.
 
-### Q: Doest MongoShake support sync sharding?
-**A**: Yes. But `balance` must be closed at the source database before syncing to prevent data to transfer between different shards.
+### Q: How to improve QPS?
+**A**: There are several ways to improve QPS like:
 
-### Q: I find the single oplog delay is near 5 to 6 seconds which is a bit big, how to solve this problem?
-**A**: We release the flush strategy in `v1.4.2` so that user can set the flush interval which is in `syncer.reader.buffer_time` configuration. The problem is that there is a bug in `mgo` drive that set timeout is useless, so we add another external timeout strategy. One thing should be mentioned that if you set `syncer.reader.buffer_time` bigger than `mgo`'s default timeout, you can't get what you want because the final timeout is `min{$syncer.reader.buffer_time, mgo's default timeout}`
-
-### Q: If I both have the checkpoint(stores in `mongoshake.ckpt_default` by default) and `context.start_position`, which one will be used?
-**A**: `context.start_position` only works when the checkpoint not exists.
+* Deploy MongoShake close to target MongoDB. It's because the `mgo` driver writing performance is not as well as reading, so reduce the writing IO delay is necessary.
+* Increase the worker number. As we said in the detailed document, increase the work number can increase the concurrency.
+* Increase the host performance like add more CPU, memory.
+* Make collection distribute evenly. The performance won't be good if some collections are quite big while others are small.
