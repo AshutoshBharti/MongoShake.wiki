@@ -109,5 +109,5 @@ func (er *ExampleReplayer) handler() {
 ### Q: I find the single oplog delay is near 5 to 6 seconds which is a bit big, how to solve this problem?
 **A**: We release the flush strategy in `v1.4.2` so that user can set the flush interval which is in `syncer.reader.buffer_time` configuration. The problem is that there is a bug in `mgo` drive that set timeout is useless, so we add another external timeout strategy. One thing should be mentioned that if you set `syncer.reader.buffer_time` bigger than `mgo`'s default timeout, you can't get what you want because the final timeout is `min{$syncer.reader.buffer_time, mgo's default timeout}`
 
-### Q: If I both have the checkpoint(`mongoshake.ckpt_default` by default) and `context.start_position`, which one will be used?
+### Q: If I both have the checkpoint(stores in `mongoshake.ckpt_default` by default) and `context.start_position`, which one will be used?
 **A**: `context.start_position` only works when the checkpoint not exists.
