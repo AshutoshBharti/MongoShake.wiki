@@ -27,6 +27,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: How to solve the duplicate key error?
 **A**: Set `replayer.executor.insert_on_dup_update` and `replayer.executor.upsert` to true.
 
+### Q: What does `oplog collection capped error, users should fix it manually` error mean?
+**A**: It means collection capped error happens when syncing, so mongoshake won't sync anymore to guarantee the correctness of data, users must solve it themselves. Generally speaking, it happens when oplog collection size is too small or the mongoshake reading speed is less than oplog generating speed.
+
 ### Q: How to monitor the MongoShake?
 **A**: MongoShake supplies restful api(default is 9100 in the configuration named `http_profile`) to monitor internal status in serveral aspect:
 
