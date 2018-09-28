@@ -12,6 +12,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: Doest MongoShake support sync sharding?
 **A**: Yes. But `balance` must be closed at the source database before syncing to prevent data to transfer between different shards.
 
+### Q: Does MongoShake support sync DDL?
+**A**: Yes, see `replayer.dml_only` option. But DDL is not an idempotent operation and oplog maybe replay once failed, so enable DDL may have problem in recent version. We will improve this later.
+
 ### Q: I find the single oplog delay is near 5 to 6 seconds which is a bit big, how to solve this problem?
 **A**: We release the flush strategy in `v1.4.2` so that user can set the flush interval which is in `syncer.reader.buffer_time` configuration. The problem is that there is a bug in `mgo` drive that set timeout is useless, so we add another external timeout strategy. One thing should be mentioned that if you set `syncer.reader.buffer_time` bigger than `mgo`'s default timeout, you can't get what you want because the final timeout is `min{$syncer.reader.buffer_time, mgo's default timeout}`
 
