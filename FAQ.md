@@ -25,7 +25,7 @@ If you have a question that isn't listed below, please create an issue and we wi
 **A**: No. MongoShake only fetches oplog and do sync which is an incremental replication. So if want replicates all data, users need to make a full backup when some early oplogs have already lost. After that, starting MongoShake to run incremental replication. Here come the example steps:
 
 *  check whether early oplogs have already lost. If not, setting `context.start_position` to an early enough time like `1970-01-01T00:00:01Z` which is the earliest oplog fetching time expressed in UTC time, then starting MongoShake.
-*  If early oplogs have lost, do a full backup just like `mongodump` and `mongorestore` commands offered by the official. As an example, assuming the full backup time is from `2018-09-04T12:13:14Z` to `2018-09-04T18:00:00Z`, users need to start MongoShake with `context.start_position` equal to or less than `2018-09-04T12:13:14Z`(it's acceptable to set start_position at any time because DDL is idempotent).
+*  If early oplogs have lost, do a full backup just like `mongodump` and `mongorestore` commands offered by the official. As an example, assuming the full backup time is from `2018-09-04T12:13:14Z` to `2018-09-04T18:00:00Z`, users need to start MongoShake with `context.start_position` equal to or less than `2018-09-04T12:13:14Z`(it's acceptable to set start_position at any time because DML is idempotent).
 
 ### Q: How to solve the duplicate key error?
 **A**: Set `replayer.executor.insert_on_dup_update` and `replayer.executor.upsert` to true.
