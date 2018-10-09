@@ -28,7 +28,7 @@ If you have a question that isn't listed below, please create an issue and we wi
 *  If early oplogs have lost, do a full backup just like `mongodump` and `mongorestore` commands offered by the official. As an example, assuming the full backup time is from `2018-09-04T12:13:14Z` to `2018-09-04T18:00:00Z`, users need to start MongoShake with `context.start_position` equal to or less than `2018-09-04T12:13:14Z`(it's acceptable to set start_position at any time because DML is idempotent).
 
 ### Q: How to solve the duplicate key error?
-**A**: Set `replayer.executor.insert_on_dup_update` and `replayer.executor.upsert` to true.
+**A**: Set `replayer.executor.insert_on_dup_update` and `replayer.executor.upsert` to true. When mongodb version bigger than 3.0, we use bulkWriter to insert data which may fail because one of the batched data has the duplicate key, so it's highly recommended to enable these two options.
 
 ### Q: What does `oplog collection capped error, users should fix it manually` error mean?
 **A**: It means collection capped error happens when syncing, so mongoshake won't sync anymore to guarantee the correctness of data, users must solve it themselves. Generally speaking, it happens when oplog collection size is too small or the mongoshake reading speed is less than oplog generating speed.
