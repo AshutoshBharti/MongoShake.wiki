@@ -125,3 +125,6 @@ func (er *ExampleReplayer) handler() {
 * Increase the worker number. As we said in the detailed document, increase the work number can increase the concurrency.
 * Increase the host performance like add more CPU, memory.
 * Make collection distribute evenly. The performance won't be good if some collections are quite big while others are small.
+
+### Q: MongoShake uses a lot of memory, how to reduce it?
+**A**: Decrease the worker number or reduce the `worker.batch_queue_size`, it can reduce memory but at the same time reduce the synchronization performance.
