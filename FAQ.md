@@ -6,6 +6,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: Does MongoShake support MongoDB version 2.4?
 **A**: No. MongoDB version under 3.0 is not supported.
 
+### Q: Does MongoShake support syncing data between different version and different MongoDB types like replicaSet and sharding?
+**A**: Both yes. But the shard key should be added on the target side when MongoDB type is sharding.
+
 ### Q: Will MongoShake synchronize the admin collection?
 **A**: No. Both the "admin" and "local" will not be synchronized.
 
