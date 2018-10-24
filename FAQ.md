@@ -21,6 +21,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: Where does MongoShake fetch oplog? Master or slave?
 **A**: MongoShake fetches oplog from slave by default, so it's better to add all connection including master and slave into `mongo_urls`.
 
+### Q: Should I enable `upsert` when the target mongodb is `mongos`?
+**A**: If `upsert` is enabled, the oplog must include `shard_key`, otherwise, mongos will broadcast oplog among different shards if `shard_key` not exists but `_id` does.
+
 ### Q: I find the single oplog delay is near 5 to 6 seconds which is a bit big, how to solve this problem?
 **A**: We release the flush strategy in `v1.4.2` so that user can set the flush interval which is in `syncer.reader.buffer_time` configuration. The problem is that there is a bug in `mgo` drive that set timeout is useless, so we add another external timeout strategy. One thing should be mentioned that if you set `syncer.reader.buffer_time` bigger than `mgo`'s default timeout, you can't get what you want because the final timeout is `min{$syncer.reader.buffer_time, mgo's default timeout}`
 
