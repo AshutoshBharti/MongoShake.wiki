@@ -141,7 +141,7 @@ func (er *ExampleReplayer) handler() {
 ### Q: MongoShake crashed because of OOM(Out Of Memory), how should I estimate memory usage?
 **A**: The below picture is the partial inner modules of MongoShake which can be used to estimate the maximum memory usage.
 ![memory_usage](https://github.com/aliyun/mongo-shake/blob/master/resources/memory_usage.png)
-MongoShake has some queues inside, the memory will hit the maximum if all queues are full, these situation usally happens when writting speed less than reading.
+MongoShake has some queues inside, the memory will hit the maximum if all queues are full, this situation usually happens when writing speed less than reading.
 Here is the default configuration in `v1.4.4` version:
 
 * `FetcherBufferCapacity = 256`
