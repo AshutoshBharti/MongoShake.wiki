@@ -137,3 +137,34 @@ func (er *ExampleReplayer) handler() {
 
 ### Q: MongoShake uses a lot of memory, how to reduce it?
 **A**: Decrease the worker number or reduce the `worker.batch_queue_size`, it can reduce memory but at the same time reduce the synchronization performance.
+
+### Q: MongoShake crashed because of OOM(Out Of Memory), how should I estimate memory usage?
+**A**: The below picture is the partial inner modules of MongoShake which can be used to estimate the maximum memory usage.
+![memory_usage](https://github.com/aliyun/mongo-shake/blob/master/resources/memory_usage.png)
+MongoShake has some queues inside, the memory will hit the maximum if all queues are full, these situation usally happens when writting speed less than reading.
+Here is the default configuration in `v1.4.4` version:
+
+* `FetcherBufferCapacity = 256`
+* `AdaptiveBatchingMaxSize = 16384`
+* `WorkerBatchQueueSize = 64`
+* `Worker = 8`
+
+My estimation is divided into the following two parts, and we assume the average oplog size is about 300 bytes:
+
+*  For replica set: the calculation formula is: <br>
+PendingQueue: `FetcherBufferCapacity * PipelineQueueLen * 4 = 256 * 64 * 4 = 65536`<br>
+LogsQueue: equal to `PendingQueue: 65536`<br>
+MergeBatch：`AdaptiveBatchingMaxSize * FetcherBufferCapacity = 16384 * 256 = 4194304`<br>
+BatchGroup: `Worker * FetcherBufferCapacity = 8 * 256 = 2048`<br>
+WorkerQueue: `WorkerBatchQueueSize * FetcherBufferCapacity * Worker = 131072`<br>
+Totoal memory: `(PendingQueue + LogsQueue + MergeBatch + BatchGroup + WorkerQueue) * 300 = 1.25 Gbytes`<br>
+
+* For sharding, assume we have 3 shards/workers: <br>
+PendingQueue: `FetcherBufferCapacity * PipelineQueueLen * 1 = 256 * 64 * 3 = 49152`<br>
+LogsQueue: equal to `PendingQueue: 49152`<br>
+MergeBatch：`AdaptiveBatchingMaxSize * FetcherBufferCapacity = 16384 * 256 * 3 = 12582912`<br>
+BatchGroup: `Worker * FetcherBufferCapacity = 3 * 256 = 768`<br>
+WorkerQueue: `WorkerBatchQueueSize * FetcherBufferCapacity * Worker = 64 * 256 * 3 = 49152`<br>
+Totoal memory: `(PendingQueue + LogsQueue + MergeBatch + BatchGroup + WorkerQueue) * 300 = 3.56 Gbytes`<br>
+
+Based on the above numbers, users can adjust the configuration based on different needs. It should be emphasized that users also need to consider golang garbage collection that will increase memory usage to about 1.5 times.
