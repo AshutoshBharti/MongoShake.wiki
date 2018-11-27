@@ -43,7 +43,7 @@ If you have a question that isn't listed below, please create an issue and we wi
 **A**: It means collection capped error happens when syncing, so mongoshake won't sync anymore to guarantee the correctness of data, users must solve it themselves. Generally speaking, it happens when oplog collection size is too small or the mongoshake reading speed is less than oplog generating speed.
 
 ### Q: What does "[CRIT] [oplog.Hash:84] Hash object is UNKNOWN. use default value 0" log means?
-**A**: In mongoshake, the oplog will be hashed based on different `_id` or namespace, if the type is not in `bson.ObjectId`, `string` and `int`, mongoshake will use default value 0 to hash oplog. As a result, this error message will be printed. This does not affect the data synchronization result but all these `unknown` oplogs will go to the same worker which may decrease the performance when `shard_key` is `ObjectId`.
+**A**: In mongoshake, the oplog will be hashed based on different `_id` or namespace, if the type is not in `bson.ObjectId`, `string` and `int`, mongoshake will use default value 0 to hash oplog. As a result, this error message will be printed. This does not affect the data synchronization result but all these `unknown` oplogs will go to the same worker when `shard_key` is `ObjectId` which may decrease the performance.
 
 ### Q: How to monitor the MongoShake?
 **A**: MongoShake supplies restful api(default is 9100 in the configuration named `http_profile`) to monitor internal status in serveral aspect:
