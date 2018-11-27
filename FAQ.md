@@ -141,7 +141,7 @@ func (er *ExampleReplayer) handler() {
 ### Q: MongoShake uses a lot of memory, how to reduce it?
 **A**: Decrease the worker number or reduce the `worker.batch_queue_size`, it can reduce memory but at the same time reduce the synchronization performance.
 
-### Q: MongoShake crashed because of OOM(Out Of Memory), how should I estimate memory usage?
+### Q: MongoShake crashed because of OOM(Out Of Memory), how can I estimate memory usage?
 **A**: The below picture is the partial inner modules of MongoShake which can be used to estimate the maximum memory usage.
 ![memory_usage](https://github.com/aliyun/mongo-shake/blob/master/resources/memory_usage.png)
 MongoShake has some queues inside, the memory will hit the maximum if all queues are full, this situation usually happens when writing speed less than reading.
