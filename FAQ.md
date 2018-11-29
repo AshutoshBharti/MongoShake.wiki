@@ -4,7 +4,7 @@ If you have a question that isn't listed below, please create an issue and we wi
 **A**: If the error is about syncer error, please check whether source database can be connected by `mongo` command. If the error is about worker error, please check your tunnel configuration.
 
 ### Q: Does MongoShake support MongoDB version 2.4?
-**A**: No. MongoDB version under 3.0 is not supported.
+**A**: No. MongoDB version under 3.0 is not supported. MongoDB 4.0 without transactions has already been supported, in the next mongoshake version(v1.6.0), we will support syncing transactions.
 
 ### Q: Does MongoShake support syncing data between different version and different MongoDB types like replicaSet and sharding?
 **A**: Both yes. But the shard key should be added on the target side when MongoDB type is sharding.
