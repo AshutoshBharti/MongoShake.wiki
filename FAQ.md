@@ -12,6 +12,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: Will MongoShake synchronize the admin collection?
 **A**: No. Both the "admin" and "local" will not be synchronized.
 
+### Q: If MongoShake encounters an error oplog, will it skips this oplog and continue to write the post oplog?
+**A**: No. This log will always be retried and thrown the error until success.
+
 ### Q: Doest MongoShake support sync sharding?
 **A**: Yes. But `balance` must be closed at the source database before syncing to prevent data to transfer between different shards.
 
