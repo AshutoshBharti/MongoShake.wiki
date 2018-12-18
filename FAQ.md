@@ -21,6 +21,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: Does MongoShake support sync DDL?
 **A**: Yes, see `replayer.dml_only` option. But DDL is not an idempotent operation and oplog maybe replay once failed, so enable DDL may have problem in recent version. We will improve this later.
 
+### Q: Does MongoShake support resuming from breakpoint? For example, if MongoShake exists abnormally, will some data lost after restart?
+**A**: Yes, MongoShake supports resuming from breakpoint bases on checkpoint mechanism, every time it starts, it reads the checkpoint which is a timestamp marks how many data have ready been replayed. After that, it pulls data from the source begin with this timestamp. So it won't lose data when restart.
+
 ### Q: Where does MongoShake fetch oplog? Master or slave?
 **A**: MongoShake fetches oplog from slave by default, so it's better to add all connection including master and slave into `mongo_urls`.
 
