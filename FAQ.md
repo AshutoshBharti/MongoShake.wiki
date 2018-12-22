@@ -54,10 +54,10 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: How can I configure checkpoint?
 **A**: There have several variables in the configuration file(`collector.conf`) star with `context`:
 
-*.  `context.storage`: the location type of checkpoint position. We offer two types: `database` and `api`. `database` means MongoShake will store the checkpoint into a database, while `api` means MongoShake will store and fetch the checkpoint from the given http interface which should be offered by users.
-*.  `context.storage.url`: if the source MongoDB type is sharding, the checkpoint will be stored into this MongoDB address. For replicaSet, this variable is useless.
-*.  `context.address`: the collection name of the checkpoint and the database name is `mongoshake` when `context.storage` is `database`.
-*.  `context.start_position`: when starting for the first time, MongoShake fetches the checkpoint from the given address. If no checkpoint found, MongoShake will fetch oplog start with this value.
+*  `context.storage`: the location type of checkpoint position. We offer two types: `database` and `api`. `database` means MongoShake will store the checkpoint into a database, while `api` means MongoShake will store and fetch the checkpoint from the given http interface which should be offered by users.
+*  `context.storage.url`: if the source MongoDB type is sharding, the checkpoint will be stored into this MongoDB address. For replicaSet, this variable is useless.
+*  `context.address`: the collection name of the checkpoint and the database name is `mongoshake` when `context.storage` is `database`.
+*  `context.start_position`: when starting for the first time, MongoShake fetches the checkpoint from the given address. If no checkpoint found, MongoShake will fetch oplog start with this value.
 
 Let me give an example based on the default configuration to make more clear. Here comes the default configuration:
 ```
