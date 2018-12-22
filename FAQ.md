@@ -33,9 +33,6 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: I find the single oplog delay is near 5 to 6 seconds which is a bit big, how to solve this problem?
 **A**: We release the flush strategy in `v1.4.2` so that user can set the flush interval which is in `syncer.reader.buffer_time` configuration. The problem is that there is a bug in `mgo` drive that set timeout is useless, so we add another external timeout strategy. One thing should be mentioned that if you set `syncer.reader.buffer_time` bigger than `mgo`'s default timeout, you can't get what you want because the final timeout is `min{$syncer.reader.buffer_time, mgo's default timeout}`
 
-### Q: If I both have the checkpoint(stores in `mongoshake.ckpt_default` by default) and `context.start_position`, which one will be used?
-**A**: `context.start_position` only works when the checkpoint isn't exists.
-
 ### Q: Does MongoShake support full backup?
 **A**: No. MongoShake only fetches oplog and do sync which is an incremental replication. So if want replicates all data, users need to make a full backup when some early oplogs have already lost. After that, starting MongoShake to run incremental replication. Here come the example steps:
 
@@ -53,6 +50,25 @@ If you have a question that isn't listed below, please create an issue and we wi
 
 ### Q: Does mongoshake support strict consistency of oplog?
 **A**: No, when `shard_key` is `auto/collection`, mongoshake supports sequential consistency which means in the same namespace(`ns`), the sequence can be guaranteed. If `shard_key` is `id`, mongoshake supports eventual consistency.
+
+### Q: How can I configure checkpoint?
+**A**: There have several variables in the configuration file(`collector.conf`) star with `context`:
+
+*.  `context.storage`: the location type of checkpoint position. We offer two types: `database` and `api`. `database` means MongoShake will store the checkpoint into a database, while `api` means MongoShake will store and fetch the checkpoint from the given http interface which should be offered by users.
+*.  `context.storage.url`: if the source MongoDB type is sharding, the checkpoint will be stored into this MongoDB address. For replicaSet, this variable is useless.
+*.  `context.address`: the collection name of the checkpoint and the database name is `mongoshake` when `context.storage` is `database`.
+*.  `context.start_position`: when starting for the first time, MongoShake fetches the checkpoint from the given address. If no checkpoint found, MongoShake will fetch oplog start with this value.
+
+Let me give an example based on the default configuration to make more clear. Here comes the default configuration:
+```
+context.storage = database
+context.address = ckpt_default
+context.start_position = 2000-01-01T00:00:01Z
+```
+When starting for the first time, MongoShake checks the checkpoint in the `mongoshake.ckpt_default` collection which is definitely empty. So MongoShake starts syncing begin with the time: `2000-01-01T00:00:01Z`. After 3 minutes, MongoShake updates new checkpoint into `mongoshake.ckpt_default` collection, assume the time is `2018-09-01T00:00:01Z`. Once MongoShake restarts, it'll check the checkpoint again, this time MongoShake will start syncing data begin with the time `2018-09-01T00:00:01Z`.
+
+### Q: If I both have the checkpoint(stores in `mongoshake.ckpt_default` by default) and `context.start_position`, which one will be used?
+**A**: `context.start_position` only works when the checkpoint isn't exists.
 
 ### Q: How to monitor the MongoShake?
 **A**: MongoShake supplies restful api(default is 9100 in the configuration named `http_profile`) to monitor internal status in serveral aspect:
