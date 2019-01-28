@@ -204,3 +204,6 @@ WorkerQueue: `WorkerBatchQueueSize * FetcherBufferCapacity * Worker = 64 * 256 *
 Totoal memory: `(PendingQueue + LogsQueue + MergeBatch + BatchGroup + WorkerQueue) * 300 = 3.56 Gbytes`<br>
 
 Based on the above numbers, users can adjust the configuration based on different needs. It should be emphasized that users also need to consider golang garbage collection that will increase memory usage to about 1.5 times.
+
+### Q: How to sync data from one MongoDB to several target MongoDB?
+**A**: You can use `kafka` tunnel to receive data from Kafka and then send to several targets. Also, you can start several `mongoshake` to fetch from the source DB, but it'll cost more resources. In this way, the checkpoint position should be modified to prevent being covered by others.
