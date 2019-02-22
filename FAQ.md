@@ -120,7 +120,7 @@ Users can use their own `proxy` program to distribute data so that writing of `a
 **A**: User can use `comparision.py` script to do verification which fetches and compares data from the source database and the target database. But pay attention, it only compares the outline information like database number, collection number, documents number, same "_id" exist on both sides. So, if there is an entry `{"_id":1, "a":1}` in the source database and another entry `{"_id":1, "a":2}` in the target database, this comparison code is unable to verify.<br>
 In the coming version, maybe `v1.6.0`, we will offer the exact match program that can solve the above question and do the incremental comparison.
 Here we give the basic dataflow: <br>
-[incremental_comparison](https://github.com/aliyun/mongo-shake/blob/master/resources/delta_comparison.png)
+![incremental_comparison](https://github.com/aliyun/mongo-shake/blob/master/resources/delta_comparison.png)
 
 ### Q: How to connect to different tunnel except `direct`?
 **A**: In `1.4.0` version, we offer receiver program(locates in `bin/receiver` after running the build script) to connect to different tunnels like rpc, tcp, file, mock and kafka. Before using it, users should modify the receiver configuration(locates in `conf/receiver.conf`) based on different needs. Users can start receiver just like collector: `./receiver -conf=../conf/receiver.conf -verbose`. Here comes the brief introduction about receiver configuration<br>
