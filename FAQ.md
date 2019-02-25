@@ -70,6 +70,9 @@ When starting for the first time, MongoShake checks the checkpoint in the `mongo
 ### Q: If I both have the checkpoint(stores in `mongoshake.ckpt_default` by default) and `context.start_position`, which one will be used?
 **A**: `context.start_position` only works when the checkpoint isn't exists.
 
+### Q: How to connect to the hidden node in MongoDB directly?
+**A**: In MongoShake, we use `secondaryPreferred` option to reading from the source database. When users want to read from hidden node only, please check out this [issue](https://github.com/aliyun/mongo-shake/issues/20).
+
 ### Q: How to monitor the MongoShake?
 **A**: MongoShake supplies restful api(default is 9100 in the configuration named `http_profile`) to monitor internal status in serveral aspect:
 
