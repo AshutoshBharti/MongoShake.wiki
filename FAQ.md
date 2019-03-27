@@ -33,8 +33,7 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: I find the single oplog delay is near 5 to 6 seconds which is a bit big, how to solve this problem?
 **A**: We release the flush strategy in `v1.4.2` so that user can set the flush interval which is in `syncer.reader.buffer_time` configuration. The problem is that there is a bug in `mgo` drive that set timeout is useless, so we add another external timeout strategy. One thing should be mentioned that if you set `syncer.reader.buffer_time` bigger than `mgo`'s default timeout, you can't get what you want because the final timeout is `min{$syncer.reader.buffer_time, mgo's default timeout}`
 
-### Q: How to solve the "oplog syncer internal error: current starting point[6672853605600460800] is bigger than the newest
-" error?
+### Q: How to solve the "oplog syncer internal error: current starting point[6672853605600460800] is bigger than the newest" error?
 **A**: It means the newest oplog timestamp is smaller than given. The start point is given by uint64 type, use `6672853605600460800 >> 32` to compare this timestamp to the newest oplog. Generally speaking, the value of `context.start_position` in your configuration is too big.
 
 ### Q: Does MongoShake support full backup?
