@@ -4,7 +4,7 @@ If you have a question that isn't listed below, please create an issue and we wi
 **A**: If the error is about syncer error, please check whether source database can be connected by `mongo` command. If the error is about worker error, please check your tunnel configuration.
 
 ### Q: How to solve the "Oplog Tailer initialize failed: no reachable servers" error?
-**A**: First, you should check your MongoDB is reachable. If you only configure single node in your `mongo_urls`, this error also happens. We highly suggest to configure whole MongoDB address that includes primary, secondary and hidden no matter replicaSet or Sharding in your `mongo_urls`, but if you insist on doing that, please check out this [issue](https://github.com/alibaba/MongoShake/issues/20) to modify the source code and rebuild.
+**A**: First, you should check your MongoDB is reachable. If you only configure single node in your `mongo_urls`, this error also happens. We highly recommand to configure whole MongoDB address that includes primary, secondary and hidden no matter replicaSet or Sharding in your `mongo_urls`, but if you insist on doing that, please check out this [issue](https://github.com/alibaba/MongoShake/issues/20) to modify the source code and rebuild.
 
 ### Q: Does MongoShake support MongoDB version 2.4?
 **A**: No. MongoDB version under 3.0 is not supported. MongoDB 4.0 without transactions has already been supported, in the next mongoshake version(v1.6.0), we will support syncing transactions.
