@@ -132,7 +132,7 @@ Here we give the basic dataflow: <br>
 ![incremental_comparison](https://github.com/aliyun/mongo-shake/blob/master/resources/delta_comparison.png)
 
 ### Q: How to connect to different tunnel except `direct`?
-**A**: In `1.4.0` version, we offer receiver program(locates in `bin/receiver` after running the build script) to connect to different tunnels like rpc, tcp, file, mock and kafka. Before using it, users should modify the receiver configuration(locates in `conf/receiver.conf`) based on different needs. Users can start receiver just like collector: `./receiver -conf=../conf/receiver.conf -verbose`. Here comes the brief introduction about receiver configuration<br>
+**A**: In `1.4.0` version, we offer receiver program(locates in `bin/receiver` after running the build script) to connect to different tunnels like rpc, tcp, file, mock and kafka. Before using it, users should modify the receiver configuration(locates in `conf/receiver.conf`) based on different needs. The dataflow is `mongoshake(collector)`=>`tunnel`=>`receiver`=>`user's platform`. Users can start receiver just like collector: `./receiver -conf=../conf/receiver.conf -verbose`. Here comes the brief introduction about receiver configuration<br>
 * replayer's number must equal to the worker number in the `collector.conf` in order to keep concurrency.
 * rpc tunnel: the address is receiver socket address.
 * tcp tunnel: the address is receiver socket address.
