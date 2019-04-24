@@ -6,6 +6,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: How to solve the "Oplog Tailer initialize failed: no reachable servers" error?
 **A**: First, you should check your MongoDB is reachable. If you only configure single node in your `mongo_urls`, this error also happens. We highly recommand to configure whole MongoDB address that includes primary, secondary and hidden no matter replicaSet or Sharding in your `mongo_urls`, but if you insist on doing that, please check out this [issue](https://github.com/alibaba/MongoShake/issues/20) to modify the source code and rebuild.
 
+### Q: How to solve the "Oplog Tailer initialize failed: no oplog ns in mongo" error?
+**A**: This is usually a problem with insufficient account permissions, so, please check your permission. If the source is sharding, the account should be added into each shard because there is no `local` database in `mongos`.
+
 ### Q: Does MongoShake support MongoDB version 2.4?
 **A**: No. MongoDB version under 3.0 is not supported. MongoDB 4.0 without transactions has already been supported, in the next mongoshake version(v1.6.0), we will support syncing transactions.
 
