@@ -10,10 +10,13 @@ If you have a question that isn't listed below, please create an issue and we wi
 **A**: This is usually a problem with insufficient account permissions, so, please check your permission. If the source is sharding, the account should be added into each shard because there is no `local` database in `mongos`.
 
 ### Q: Does MongoShake support MongoDB version 2.4?
-**A**: No. MongoDB version under 3.0 is not supported. MongoDB 4.0 without transactions has already been supported, in the next mongoshake version(v1.6.0), we will support syncing transactions.
+**A**: No. MongoDB version under 3.0 is not supported. MongoDB 4.0 without transactions has already been supported, in the next MongoShake version(v1.6.0), we will support syncing transactions.
 
 ### Q: Does MongoShake support syncing data between different version and different MongoDB types like replicaSet and sharding?
 **A**: Both yes. But the shard key should be added on the target side when MongoDB type is sharding.
+
+### Q: What does "CheckpointOperation updated is not suitable. lowest [0]. current [xxxx]. reason : no candidates ack values found" log means?
+**A**: This usually happens when MongoShake just starts and there is no Oplog generated on the source MongoDB.
 
 ### Q: Will MongoShake synchronize the admin collection?
 **A**: No. Both the "admin" and "local" will not be synchronized.
