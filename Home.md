@@ -4,5 +4,7 @@ Please visit detailed architecture documents including [english version](https:/
 
 *  [english document](https://github.com/aliyun/mongo-shake/wiki/MongoShake-Detailed-Documentation)
 *  [chinese document](https://yq.aliyun.com/articles/603329)
+*  [how to set up](https://github.com/alibaba/MongoShake/wiki/tutorial-about-how-to-set-up)
+*  [如何进行配置](https://github.com/alibaba/MongoShake/wiki/%E5%A6%82%E4%BD%95%E8%BF%9B%E8%A1%8C%E9%85%8D%E7%BD%AE%EF%BC%9F)
 *  [FAQ document](https://github.com/aliyun/mongo-shake/wiki/FAQ)
 *  [Performance test document](https://github.com/aliyun/mongo-shake/wiki/MongoShake-Performance-Document)
