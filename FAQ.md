@@ -1,5 +1,8 @@
 If you have a question that isn't listed below, please create an issue and we will do response and then add in this document if necessary.
 
+### Q: How to get current MongoShake version?
+**A**: Run `./collector -version`.
+
 ### Q: How to solve the "Oplog Tailer initialize failed" error?
 **A**: If the error is about syncer error, please check whether source database can be connected by `mongo` command. If the error is about worker error, please check your tunnel configuration.
 
