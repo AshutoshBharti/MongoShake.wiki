@@ -10,7 +10,7 @@ The usage including the following 4 steps:
 4. run
 
 ## 1. download code
-&emsp;&emsp; Using `git clone` to clone the code or download the tar/zip package directly.
+&emsp;&emsp; Using `git clone` to clone the code or download the tar/zip package or you can download the [binary](https://github.com/alibaba/MongoShake/releases) directly without compile step.
 
 ## 2. compile code
 &emsp;&emsp; Users can compile in the way described in the [README's Usage](https://github.com/alibaba/MongoShake#usage), but since the dependent libraries need to be downloaded. So you need to download [govendor](https://github.com/kardianos/govendor):`go get -u github.com/kardianos/govendor` first, then use govendor to download the dependencies (govendor sync command). Note: GOPATH needs to be configured when downloading dependencies. After downloading, you can directly call the build.sh script to compile and execute.<br>
@@ -45,4 +45,4 @@ The usage including the following 4 steps:
 For the other field in configuration, please see the comments.
 
 ## 4. run
-&emsp;&emsp; Run `./collector -conf=../conf/receiver.conf` in `bin` directory. If you want print the log in the stdout, please add `-verbose`.
+&emsp;&emsp; Run `./collector -conf=collector.conf` in `bin` directory. If you want print the log in the stdout, please add `-verbose`.
