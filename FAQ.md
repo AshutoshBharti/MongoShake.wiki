@@ -36,6 +36,12 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: Does MongoShake support resuming from breakpoint? For example, if MongoShake exists abnormally, will some data lost after restart?
 **A**: Yes, MongoShake supports resuming from breakpoint bases on checkpoint mechanism, every time it starts, it reads the checkpoint which is a timestamp marks how many data have ready been replayed. After that, it pulls data from the source begin with this timestamp. So it won't lose data when restart.
 
+### Q: Why data synchronization is slow？
+**A**: In the previous version, MongoShake will send the data once the `fetcher.buffer_capacity` is full. In v1.4 version, MongoShake adds flush mechanism so that if no data fetched in `syncer.reader.buffer_time` seconds, the sending buffer will be flushed. In this way, MongoShake can solve the problem that data is inserted in the source MongoDB but received later in the target. However, there still exists a problem that if the data continues to be written, but the write rate is very slow, for example, only 2, 3 are inserted in 3 seconds, the synchronization speed is still slow. There're two ways to solve this problem:
+
+1. Decrease `fetcher.buffer_capacity`.
+2. Decrease `syncer.reader.buffer_time` to 1.
+
 ### Q: Where does MongoShake fetch oplog? Master or slave?
 **A**: MongoShake fetches oplog from slave by default, so it's better to add all connection including master and slave into `mongo_urls`.
 
