@@ -63,6 +63,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: How to solve the duplicate key error?
 **A**: Set `replayer.executor.insert_on_dup_update` and `replayer.executor.upsert` to true. When mongodb version bigger than 3.0, we use bulkWriter to insert data which may fail because one of the batched data has the duplicate key, so it's highly recommended to enable these two options.
 
+### Q: How to solve the "ns {xx yy} to be synced already exists in dest mongodb" error?
+**A**: This error raised when the given collection already exists on the target MongoDB, users should check and remove the collection or enable `replayer.collection_drop` option to remove the target collection before full syncing. If checkpoint already exists which means MongoShake will run increase syncing only, users should also check whether the oldest oplog is bigger than the checkpoint, if not, MongoShake will still run the full syncing first so this error may raised.
+
 ### Q: What does `oplog collection capped error, users should fix it manually` error mean?
 **A**: It means collection capped error happens when syncing, so mongoshake won't sync anymore to guarantee the correctness of data, users must solve it themselves. Generally speaking, it happens when oplog collection size is too small or the mongoshake reading speed is less than oplog generating speed.
 
