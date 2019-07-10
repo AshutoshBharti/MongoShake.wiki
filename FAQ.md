@@ -3,6 +3,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: How to get current MongoShake version?
 **A**: Run `./collector -version`.
 
+### Q: Which logs need to be processed by the users?
+**A**: Error log[EROR] and critical log[CRIT] must be solved by users while [DEBG], [INFO] and [WARN] can be ignore.
+
 ### Q: How to solve the "Oplog Tailer initialize failed" error?
 **A**: If the error is about syncer error, please check whether source database can be connected by `mongo` command. If the error is about worker error, please check your tunnel configuration.
 
