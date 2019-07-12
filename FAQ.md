@@ -21,6 +21,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: Does MongoShake support syncing data between different version and different MongoDB types like replicaSet and sharding?
 **A**: Both yes. But the shard key should be added on the target side when MongoDB type is sharding.
 
+### Q: The `sync.mode` is `all`, will MongoShake run full sync again after restart?
+**A**: If checkpoint exists and valid which means the oldest oplog is less than the checkpoint, the MongoShake will only run increase sync. If not, MongoShake will run full sync again, after that, increase sync will be run.
+
 ### Q: What does "CheckpointOperation updated is not suitable. lowest [0]. current [xxxx]. reason : no candidates ack values found" log means?
 **A**: This usually happens when MongoShake just starts and there is no Oplog generated on the source MongoDB.
 
