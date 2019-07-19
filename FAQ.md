@@ -31,7 +31,7 @@ If you have a question that isn't listed below, please create an issue and we wi
 **A**: Please refer [duplicate key](#duplicate_key) question.
 
 ### Q: How to solve the `Reserved characters such as ':' must be escaped according RFC 2396. An IPv6 address literal must be enclosed in '[' and ']' according to RFC 2732` when running the comparison script?
-**A**: The mongodb address(`--src` or `--dst`) should start with `mongodb://`, e.g., `--src=mongodb://username:password@primaryA;secondaryB;secondaryC`.
+**A**: The mongodb address(`--src` or `--dst`) should start with `mongodb://`, e.g., `--src=mongodb://username:password@primaryA,secondaryB,secondaryC`.
 
 ### Q: Does MongoShake support MongoDB version 2.4?
 **A**: No. MongoDB version under 3.0 is not supported. MongoDB 4.0 without transactions has already been supported, in the next MongoShake version(v1.6.0), we will support syncing transactions.
