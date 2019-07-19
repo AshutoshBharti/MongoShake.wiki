@@ -15,11 +15,11 @@
 ## Q: 报错"oplog syncer internal error: current starting point[6672853605600460800] is bigger than the newest"
 **A**: 这表明checkpoint地址比目前mongodb有的最新的oplog还新，这是不允许的。
 
-## Q: 报错"duplicate key"
+## Q: <span id="duplicate_key">报错"duplicate key"</span>
 **A**: 可以启用`replayer.executor.upsert`和`replayer.executor.insert_on_dup_update`。但通常，用户最好先检查一下这个原因，mongoshake同步不会产生这个问题。另外，对于sharding的情况，不建议开启这个参数，将可能会引发[错误](https://github.com/alibaba/MongoShake/issues/196)。
 
 ## Q: 报错"ns {xx yy} to be synced already exists in dest mongodb"
 **A**: 这个错误发生在全量同步阶段，表示表已经在目的库存在了，这个时候用户要么自己删除表，要么启用`replayer.collection_drop`参数进行删除。
 
 ## Q: 报错"An upsert on a sharded collection must contain the shard key"
-**A**: 请参考
+**A**: 请参考[duplicate key](#duplicate_key)
