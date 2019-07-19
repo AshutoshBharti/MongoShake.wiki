@@ -3,8 +3,8 @@ Welcome to the mongo-shake wiki!
 We highly recommend reading [FAQ document](https://github.com/aliyun/mongo-shake/wiki/FAQ) before using MongoShake.
 Please visit detailed architecture documents including [english version](https://github.com/aliyun/mongo-shake/wiki/MongoShake-Detailed-Documentation) and [chinese version](https://yq.aliyun.com/articles/603329).<br>
 
-*  [FAQ document](https://github.com/aliyun/mongo-shake/wiki/FAQ)
-*  [中文FAQ](https://github.com/alibaba/MongoShake/wiki/FAQ%E4%B8%AD%E6%96%87)
+*  [FAQ](https://github.com/aliyun/mongo-shake/wiki/FAQ)
+*  [中文FAQ（只记录错误处理，详见英文FAQ）](https://github.com/alibaba/MongoShake/wiki/FAQ%E4%B8%AD%E6%96%87)
 *  [english document](https://github.com/aliyun/mongo-shake/wiki/MongoShake-Detailed-Documentation)
 *  [chinese document](https://yq.aliyun.com/articles/603329)
 *  [english tutorial](https://github.com/alibaba/MongoShake/wiki/tutorial-about-how-to-set-up)
