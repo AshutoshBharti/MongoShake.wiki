@@ -23,3 +23,6 @@
 
 ## Q: 报错"An upsert on a sharded collection must contain the shard key"
 **A**: 请参考[duplicate key](#duplicate_key)
+
+## Q: 运行对比脚本报错"Reserved characters such as ':' must be escaped according RFC 2396. An IPv6 address literal must be enclosed in '[' and ']' according to RFC 2732."
+**A**: `--src`和`--dest`需要以`mongodb://`开头：`--src=mongodb://username:password@primaryA;secondaryB;secondaryC`
