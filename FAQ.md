@@ -18,6 +18,21 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: How to solve the "Oplog Tailer initialize failed: no oplog ns in mongo" error?
 **A**: This is usually a problem with insufficient account permissions, so, please check your permission. If the source is sharding, the account should be added into each shard because there is no `local` database in `mongos`. When source is sharding, the `mongo_urls` should be the shards address split by semicolon(;) like: `mongo_urls: mongodb://user1:passwd1@10.1.1.1:20011,10.1.1.2:20112;mongodb://user2:passwd2@10.1.2.1:20011,10.1.2.2:20112`
 
+### Q: How to solve the "oplog syncer internal error: current starting point[6672853605600460800] is bigger than the newest" error?
+**A**: It means the newest oplog timestamp is smaller than given. The start point is given by uint64 type, use `6672853605600460800 >> 32` to compare this timestamp to the newest oplog. Generally speaking, the value of `context.start_position` in your configuration is too big.
+
+### Q: <span id="duplicate_key">How to solve the duplicate key error?</span>
+**A**: Set `replayer.executor.insert_on_dup_update` and `replayer.executor.upsert` to true. When the target mongodb is sharding, we do not suggest to enable these two parameters which may raise an [error](https://github.com/alibaba/MongoShake/issues/196).
+
+### Q: How to solve the "ns {xx yy} to be synced already exists in dest mongodb" error?
+**A**: This error raised when the given collection already exists on the target MongoDB, users should check and remove the collection or enable `replayer.collection_drop` option to remove the target collection before full syncing. If checkpoint already exists which means MongoShake will run increase syncing only, users should also check whether the oldest oplog is bigger than the checkpoint, if not, MongoShake will still run the full syncing first so this error may be raised.
+
+### Q: How to solve the "An upsert on a sharded collection must contain the shard key"
+**A**: Please refer [duplicate key](#duplicate_key) question.
+
+### Q: How to solve the `Reserved characters such as ':' must be escaped according RFC 2396. An IPv6 address literal must be enclosed in '[' and ']' according to RFC 2732` when running the comparison script?
+**A**: The mongodb address(`--src` or `--dst`) should start with `mongodb://`, e.g., `--src=mongodb://username:password@primaryA;secondaryB;secondaryC`.
+
 ### Q: Does MongoShake support MongoDB version 2.4?
 **A**: No. MongoDB version under 3.0 is not supported. MongoDB 4.0 without transactions has already been supported, in the next MongoShake version(v1.6.0), we will support syncing transactions.
 
@@ -60,20 +75,11 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: I find the single oplog delay is near 5 to 6 seconds which is a bit big, how to solve this problem?
 **A**: We release the flush strategy in `v1.4.2` so that user can set the flush interval which is in `syncer.reader.buffer_time` configuration. The problem is that there is a bug in `mgo` drive that set timeout is useless, so we add another external timeout strategy. One thing should be mentioned that if you set `syncer.reader.buffer_time` bigger than `mgo`'s default timeout, you can't get what you want because the final timeout is `min{$syncer.reader.buffer_time, mgo's default timeout}`
 
-### Q: How to solve the "oplog syncer internal error: current starting point[6672853605600460800] is bigger than the newest" error?
-**A**: It means the newest oplog timestamp is smaller than given. The start point is given by uint64 type, use `6672853605600460800 >> 32` to compare this timestamp to the newest oplog. Generally speaking, the value of `context.start_position` in your configuration is too big.
-
 ### Q: Does MongoShake support full backup?
 **A**: No. MongoShake only fetches oplog and do sync which is an incremental replication. So if want replicates all data, users need to make a full backup when some early oplogs have already lost. After that, starting MongoShake to run incremental replication. Here come the example steps:
 
 *  check whether early oplogs have already lost. If not, setting `context.start_position` to an early enough time like `1970-01-01T00:00:01Z` which is the earliest oplog fetching time expressed in UTC time, then starting MongoShake.
 *  If early oplogs have lost, do a full backup just like `mongodump` and `mongorestore` commands offered by the official. As an example, assuming the full backup time is from `2018-09-04T12:13:14Z` to `2018-09-04T18:00:00Z`, users need to start MongoShake with `context.start_position` equal to or less than `2018-09-04T12:13:14Z`(it's acceptable to set start_position at any time because DML is idempotent).
-
-### Q: How to solve the duplicate key error?
-**A**: Set `replayer.executor.insert_on_dup_update` and `replayer.executor.upsert` to true. When mongodb version bigger than 3.0, we use bulkWriter to insert data which may fail because one of the batched data has the duplicate key, so it's highly recommended to enable these two options.
-
-### Q: How to solve the "ns {xx yy} to be synced already exists in dest mongodb" error?
-**A**: This error raised when the given collection already exists on the target MongoDB, users should check and remove the collection or enable `replayer.collection_drop` option to remove the target collection before full syncing. If checkpoint already exists which means MongoShake will run increase syncing only, users should also check whether the oldest oplog is bigger than the checkpoint, if not, MongoShake will still run the full syncing first so this error may raised.
 
 ### Q: What does `oplog collection capped error, users should fix it manually` error mean?
 **A**: It means collection capped error happens when syncing, so mongoshake won't sync anymore to guarantee the correctness of data, users must solve it themselves. Generally speaking, it happens when oplog collection size is too small or the mongoshake reading speed is less than oplog generating speed.
