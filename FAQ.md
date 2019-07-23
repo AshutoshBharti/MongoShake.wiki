@@ -45,6 +45,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: What does "CheckpointOperation updated is not suitable. lowest [0]. current [xxxx]. reason : no candidates ack values found" log means?
 **A**: This usually happens when MongoShake just starts and there is no Oplog generated on the source MongoDB.
 
+### Q: What does "Conf.Options check failed: replication worker should be equal to count of mongo_urls while multi sources (shard)" means?
+**A**: The shards number must equal to the worker number, after v2.0.4, this is only warning so users can ignore it.
+
 ### Q: Will MongoShake synchronize the admin collection?
 **A**: No. Both the "admin" and "local" will not be synchronized.
 
