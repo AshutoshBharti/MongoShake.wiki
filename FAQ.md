@@ -90,6 +90,9 @@ If you have a question that isn't listed below, please create an issue and we wi
 ### Q: What does "[CRIT] [oplog.Hash:84] Hash object is UNKNOWN. use default value 0" log means?
 **A**: In mongoshake, the oplog will be hashed based on different `_id` or namespace, if the type is not in `bson.ObjectId`, `string` and `int`, mongoshake will use default value 0 to hash oplog. As a result, this error message will be printed. This does not affect the data synchronization result but all these `unknown` oplogs will go to the same worker when `shard_key` is `ObjectId` which may decrease the performance.
 
+### Q: What does "smallest candidates is zero" log means?
+**A**: It means one of the workers return ack 0, this only happens when no data sync or MongoShake just entered incremental synchronization. If this error happens for a long time, something must be wrong so users should check the MongoShake status.
+
 ### Q: Does mongoshake support strict consistency of oplog?
 **A**: No, when `shard_key` is `auto/collection`, mongoshake supports sequential consistency which means in the same namespace(`ns`), the sequence can be guaranteed. If `shard_key` is `id`, mongoshake supports eventual consistency.
 
