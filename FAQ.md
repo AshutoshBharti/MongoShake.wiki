@@ -40,6 +40,9 @@ Since v2.0.6, MongoShake doesn't throw this error when sync mode is full sync(`s
 ### Q: Does MongoShake support syncing data between different version and different MongoDB types like replicaSet and sharding?
 **A**: Both yes. But the shard key should be added on the target side when MongoDB type is sharding.
 
+### Q: Does MongoShake support syncing views?
+**A**: No, `system.views` table will be filtered.
+
 ### Q: The `sync.mode` is `all`, will MongoShake run full sync again after restart?
 **A**: If checkpoint exists and valid which means the oldest oplog is less than the checkpoint, the MongoShake will only run increase sync. If not, MongoShake will run full sync again, after that, increase sync will be run.
 
