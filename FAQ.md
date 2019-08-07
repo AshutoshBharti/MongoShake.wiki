@@ -16,7 +16,8 @@ If you have a question that isn't listed below, please create an issue and we wi
 **A**: `applyOps` in DDL is not supported for sharding.
 
 ### Q: How to solve the "Oplog Tailer initialize failed: no oplog ns in mongo" error?
-**A**: This is usually a problem with insufficient account permissions, so, please check your permission. If the source is sharding, the account should be added into each shard because there is no `local` database in `mongos`. When source is sharding, the `mongo_urls` should be the shards address split by semicolon(;) like: `mongo_urls: mongodb://user1:passwd1@10.1.1.1:20011,10.1.1.2:20112;mongodb://user2:passwd2@10.1.2.1:20011,10.1.2.2:20112`
+**A**: This is usually a problem with insufficient account permissions, so, please check your permission. If the source is sharding, the account should be added into each shard because there is no `local` database in `mongos`. When source is sharding, the `mongo_urls` should be the shards address split by semicolon(;) like: `mongo_urls: mongodb://user1:passwd1@10.1.1.1:20011,10.1.1.2:20112;mongodb://user2:passwd2@10.1.2.1:20011,10.1.2.2:20112`.
+Since v2.0.6, MongoShake doesn't throw this error when sync mode is full sync(`sync_mode = document`).
 
 ### Q: How to solve the "oplog syncer internal error: current starting point[6672853605600460800] is bigger than the newest" error?
 **A**: It means the newest oplog timestamp is smaller than given. The start point is given by uint64 type, use `6672853605600460800 >> 32` to compare this timestamp to the newest oplog. Generally speaking, the value of `context.start_position` in your configuration is too big.
