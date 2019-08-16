@@ -78,14 +78,14 @@ In addition, MongoShake's operation of the index during synchronization may caus
 In order to support conflict detection, we modify the MongoDB kernel to insert “uk” field into oplog to indicate the unique index information involved. For example, below shows an oplog contain “uk”:<br>
 
 ```
-{ 
-    "ts" : Timestamp(1484805725, 2), 
-"t" : NumberLong(3), 
+{
+    "ts" : Timestamp(1484805725, 2),
+"t" : NumberLong(3),
 "g": 123, //gid
-    "h" : NumberLong("-6270930433887838315"), 
-    "v" : 2, 
-    "op" : "u", 
-    "ns" : "benchmark.sbtest10", 
+    "h" : NumberLong("-6270930433887838315"),
+    "v" : 2,
+    "op" : "u",
+    "ns" : "benchmark.sbtest10",
     "o" : { "_id" : 1, "uid" : 1111, "other.sid":"22222", "mid":8907298448, "bid":123 }
     "o2" : {"_id" : 1}
     "uk" : { // conflict unique keys
@@ -129,7 +129,7 @@ Since the modification of MongoDB kernel is not yet open source, this feature is
 # 4. Architecture & Data Flow
 ![architecture](https://github.com/aliyun/mongo-shake/blob/master/resources/architecture.png)
 The figure above shows the MongoShake internal architecture and data flow details. In general, the entire MongoShake can be roughly divided into three major parts: Syncer, Worker, and Replayer, where Replayer is only used when the tunnel type is direct.<br>
-Syncer is responsible for fetching data from the source database. If the source is a Mongod or a ReplicaSet, then there is only one Synder. If it is a Sharding mode, then there need to be multiple "syncers" connecting to each shard. Inside Synder, Fetcher uses mgo.v2 library to fetch data from the source library and then put the packed batch into the PendingQueue queue. The deserializer thread fetches data from the PendingQueue for deserialization. Batcher reorganizes the data captured from the LogsQueue, gathering data to the same worker into batch again, and then hash and sent to the corresponding Worker queue.<br>
+Syncer is responsible for fetching data from the source database. If the source is a Mongod or a ReplicaSet, then there is only one Syncer. If it is a Sharding mode, then there need to be multiple "syncers" connecting to each shard. Inside Syncer, Fetcher uses mgo.v2 library to fetch data from the source library and then put the packed batch into the PendingQueue queue. The deserializer thread fetches data from the PendingQueue for deserialization. Batcher reorganizes the data captured from the LogsQueue, gathering data to the same worker into batch again, and then hash and sent to the corresponding Worker queue.<br>
 The main function of the worker is to grab data from the WorkerQueue and then send it. Because of the ACK mechanism, it maintains internally several queues, which are unsent queues and sent queues. The former stores unsent data, the latter stores the transmits but not acknowledged data. After sending, the data of the unsent queue will be transferred to the sent queue; when the peer's ack reply is received, the data in the sent queue whose sequence id is smaller than ack will be deleted, thus ensuring the reliability.<br>
 Workers can connect different channels to meet different needs of users. If the channel type is direct, then the Replayer will be directly written to the target MongoDB operation, and the Worker corresponds to the Replayer. First, Replayer distributes the received data to different ExecutorQueues according to conflict detection rules, and the executor then fetches from the queue for concurrent writes. In order to ensure the efficiency of writing, MongoShake will also merge oplogs of the same Operation and the same namespace before the write.<br>
 
